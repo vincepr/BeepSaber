@@ -56,6 +56,14 @@ func set_color(new_color: Color) -> void:
 func set_chain_head(is_chain_head: bool) -> void:
 	mesh.material_override.set_shader_parameter(&"is_chain_head", is_chain_head)
 
+# switches the mesh and the shader, see NeonBlocks
+func set_look(mesh_in: Mesh, shader: Shader) -> void:
+	mesh.mesh = mesh_in
+	(mesh.material_override as ShaderMaterial).shader = shader
+
+func set_symbol(symbol: NeonBlocks.Symbol) -> void:
+	mesh.material_override.set_shader_parameter(&"symbol", symbol)
+
 func hide_piece():
 	visible = false
 	# disable processing on this node and all children to help with performance

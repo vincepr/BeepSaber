@@ -6,6 +6,7 @@ signal apply()
 
 @onready var saber_control := $ScrollContainer/VBox/SaberTypeRow/saber as OptionButton
 @onready var glare_control := $ScrollContainer/VBox/glare as CheckButton
+@onready var neon_blocks_control := $ScrollContainer/VBox/neon_blocks as CheckButton
 @onready var saber_tail_control := $ScrollContainer/VBox/saber_tail as CheckButton
 @onready var saber_thickness := $ScrollContainer/VBox/SaberThicknessRow/saber_thickness as HSlider
 @onready var cut_blocks := $ScrollContainer/VBox/cut_blocks as CheckButton
@@ -64,6 +65,7 @@ func set_controls_from_settings() -> void:
 	right_saber_col.color = Settings.color_right
 	saber_tail_control.button_pressed = Settings.saber_tail
 	glare_control.button_pressed = Settings.glare
+	neon_blocks_control.button_pressed = Settings.neon_blocks
 	d_background.button_pressed = Settings.events
 	saber_control.select(Settings.saber_visual)
 	show_debug_control.button_pressed = Settings.show_debug_info
@@ -111,6 +113,9 @@ func _on_saber_tail_toggled(button_pressed: bool) -> void:
 
 func _on_glare_toggled(button_pressed: bool) -> void:
 	Settings.glare = button_pressed
+
+func _on_neon_blocks_toggled(button_pressed: bool) -> void:
+	Settings.neon_blocks = button_pressed
 
 func _on_d_background_toggled(button_pressed: bool) -> void:
 	Settings.events = button_pressed

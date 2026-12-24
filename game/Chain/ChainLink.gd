@@ -22,6 +22,25 @@ func _ready() -> void:
 	piece_right = CutPiece.new(self, _mesh, _mat.duplicate(true) as ShaderMaterial, false)
 	piece_left.set_chain_head(false)
 	piece_right.set_chain_head(false)
+	piece_left.set_symbol(NeonBlocks.Symbol.LINK)
+	piece_right.set_symbol(NeonBlocks.Symbol.LINK)
+	
+	_apply_look()
+	@warning_ignore("return_value_discarded")
+	Settings.changed.connect(_on_settings_changed)
+
+func _on_settings_changed(key: StringName) -> void:
+	if key == &"neon_blocks":
+		_apply_look()
+
+func _apply_look() -> void:
+	var neon := Settings.neon_blocks
+	mi.mesh = NeonBlocks.link_mesh if neon else _mesh
+	var cut_shader: Shader = NeonBlocks.cut_shader if neon else _mat.shader
+	piece_left.set_look(mi.mesh, cut_shader)
+	piece_right.set_look(mi.mesh, cut_shader)
+	# the material of the block itself follows its color and symbol, see spawn()
+	mi.material_override = NeonBlocks.get_material(NeonBlocks.Symbol.LINK, Settings.color_left, 0) if neon else _mat
 
 static func construct_chain(chain_info: ChainInfo, current_beat: float, note_info_refs: Array[ColorNoteInfo], cube_refs: Array[BeepCube]) -> void:
 	# instead of just making a new note head for a new chain, beat saber
@@ -96,7 +115,10 @@ func spawn(chain_info: ChainInfo, current_beat: float, head_pos: Vector2, tail_p
 	
 	piece_left.set_color(color)
 	piece_right.set_color(color)
-	_mat.set_shader_parameter(&"color", color)
+	if Settings.neon_blocks:
+		mi.material_override = NeonBlocks.get_material(NeonBlocks.Symbol.LINK, color, which_saber)
+	else:
+		_mat.set_shader_parameter(&"color", color)
 	
 	var anim := $AnimationPlayer as AnimationPlayer
 	var anim_speed := Map.current_difficulty.note_jump_movement_speed / 9.0

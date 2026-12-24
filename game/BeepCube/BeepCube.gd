@@ -34,6 +34,23 @@ func _ready() -> void:
 	# slice_particles are within cube's tree, but want then to move in global space
 	slice_particles.top_level = true
 	
+	_apply_look()
+	@warning_ignore("return_value_discarded")
+	Settings.changed.connect(_on_settings_changed)
+
+func _on_settings_changed(key: StringName) -> void:
+	if key == &"neon_blocks":
+		_apply_look()
+
+func _apply_look() -> void:
+	var neon := Settings.neon_blocks
+	mi.mesh = NeonBlocks.note_mesh if neon else _mesh
+	var cut_shader: Shader = NeonBlocks.cut_shader if neon else _mat.shader
+	piece_left.set_look(mi.mesh, cut_shader)
+	piece_right.set_look(mi.mesh, cut_shader)
+	# the material of the block itself follows its color and symbol, see spawn()
+	mi.material_override = NeonBlocks.get_material(NeonBlocks.Symbol.ARROW, Settings.color_left, 0) if neon else _mat
+	
 func spawn(note_info: ColorNoteInfo, current_beat: float) -> void:
 	# re-enable our process_mode first otherwise it seems like Godot-internals
 	# can behave weirdly (ex. AnimationPlayer won't always play correctly)
@@ -58,11 +75,17 @@ func spawn(note_info: ColorNoteInfo, current_beat: float) -> void:
 	
 	piece_left.set_color(color)
 	piece_right.set_color(color)
-	_mat.set_shader_parameter(&"color", color)
-	_mat.set_shader_parameter(&"is_dot", is_dot)
-	# since cube instances get recycled, we gotta reset cubes that were chain
-	# heads in a past life
-	_mat.set_shader_parameter(&"is_chain_head", false)
+	if Settings.neon_blocks:
+		var symbol := NeonBlocks.Symbol.DOT if is_dot else NeonBlocks.Symbol.ARROW
+		mi.material_override = NeonBlocks.get_material(symbol, color, which_saber)
+		piece_left.set_symbol(symbol)
+		piece_right.set_symbol(symbol)
+	else:
+		_mat.set_shader_parameter(&"color", color)
+		_mat.set_shader_parameter(&"is_dot", is_dot)
+		# since cube instances get recycled, we gotta reset cubes that were chain
+		# heads in a past life
+		_mat.set_shader_parameter(&"is_chain_head", false)
 	piece_left.set_chain_head(false)
 	piece_right.set_chain_head(false)
 	
@@ -104,7 +127,12 @@ func hide_cube() -> void:
 	process_mode = Node.PROCESS_MODE_DISABLED
 
 func make_chain_head() -> void:
-	_mat.set_shader_parameter(&"is_chain_head", true)
+	if Settings.neon_blocks:
+		var symbol := NeonBlocks.Symbol.DOT if is_dot else NeonBlocks.Symbol.ARROW
+		var color := Map.color_left if which_saber == 0 else Map.color_right
+		mi.material_override = NeonBlocks.get_material(symbol, color, which_saber, true)
+	else:
+		_mat.set_shader_parameter(&"is_chain_head", true)
 	piece_left.set_chain_head(true)
 	piece_right.set_chain_head(true)
 

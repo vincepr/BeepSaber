@@ -20,6 +20,7 @@ Falls es nicht startet: `chmod +x OpenSaber.arm64`.
 
 - Bildrate: höchstens 90 Hz. Mit der Steam-Startoption `OPENSABER_HZ=120 %command%` geht mehr, mit `72` läuft es ruhiger.
 - Glow ("glare") ist aus. Im Spiel einschaltbar, schaltet aber Foveated Rendering ab und kostet viel Leistung.
+- Neuer Boxen-Look: "Neon Blocks" in den Einstellungen, ist an. Er kostet nicht mehr als der alte.
 - FPS-Anzeige: Debug-Info in den Spieleinstellungen.
 
 Songs und Einstellungen liegen in `~/.local/share/godot/app_userdata/Open Saber/`, eigene Songs dort unter `OpenSaber/Songs/`.

@@ -60,6 +60,10 @@ var glare: bool:
 	set(value):
 		glare = value
 		set_and_emit(&"glare", value)
+var neon_blocks: bool:
+	set(value):
+		neon_blocks = value
+		set_and_emit(&"neon_blocks", value)
 var show_debug_info: bool:
 	set(value):
 		show_debug_info = value
@@ -146,6 +150,7 @@ var default_values = {
 	color_right = Color("1a1aff"),
 	saber_tail = true,
 	glare = true,
+	neon_blocks = true,
 	show_debug_info = false,
 	bombs_enabled = true,
 	events = true,
@@ -234,6 +239,7 @@ func load_old_config() -> void:
 	cube_cuts_falloff = Utils.get_bool(settings_dict, "cube_cuts_falloff", true, {"Web": false})
 	saber_tail = Utils.get_bool(settings_dict, "saber_tail", true, {"Web": false})
 	glare = Utils.get_bool(settings_dict, "glare", true, {"Android": false, "Web": false})
+	neon_blocks = true
 	show_debug_info = Utils.get_bool(settings_dict, "show_debug_info", false)
 	bombs_enabled = Utils.get_bool(settings_dict, "bombs_enabled", true)
 	events = Utils.get_bool(settings_dict, "events", true, {"Web": false})
