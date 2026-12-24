@@ -8,7 +8,10 @@ const OLD_CONFIG_PATH := "user://config.dat"
 var SABER_VISUALS: Array[PackedStringArray] = [
 	PackedStringArray(["Default saber","res://game/sabers/default/default_saber.tscn"]),
 	PackedStringArray(["Particle sword","res://game/sabers/particles/particles_saber.tscn"]),
-	PackedStringArray(["Neon blade","res://game/sabers/neon/neon_saber.tscn"])
+	PackedStringArray(["Neon blade","res://game/sabers/neon/neon_saber.tscn"]),
+	PackedStringArray(["Obsidian blade","res://game/sabers/neon/obsidian_saber.tscn"]),
+	PackedStringArray(["Crystal blade","res://game/sabers/neon/crystal_saber.tscn"]),
+	PackedStringArray(["Katana","res://game/sabers/neon/katana_saber.tscn"])
 ]
 # the first one is the original level, which lives in event_driver.tscn
 var SCENERIES: Array[PackedStringArray] = [
@@ -20,6 +23,8 @@ var SCENERIES: Array[PackedStringArray] = [
 ]
 # the order matches the styles in neon_block.gdshaderinc, which start at Neon
 const BLOCK_STYLES: PackedStringArray = ["Classic", "Neon", "Obsidian", "Crystal"]
+# the order matches the styles in tail.gdshader
+const TRAIL_STYLES: PackedStringArray = ["Classic", "Ribbon", "Streaks", "Sparks"]
 
 signal changed(name: StringName)
 
@@ -37,8 +42,8 @@ var color_right: Color:
 		set_and_emit(&"color_right", value)
 var saber_visual: int:
 	set(value):
-		saber_visual = value
-		set_and_emit(&"saber_visual", value)
+		saber_visual = clampi(value, 0, SABER_VISUALS.size() - 1)
+		set_and_emit(&"saber_visual", saber_visual)
 var ui_volume: float:
 	set(value):
 		ui_volume = value
@@ -67,6 +72,10 @@ var saber_tail: bool:
 	set(value):
 		saber_tail = value
 		set_and_emit(&"saber_tail", value)
+var trail_style: int:
+	set(value):
+		trail_style = clampi(value, 0, TRAIL_STYLES.size() - 1)
+		set_and_emit(&"trail_style", trail_style)
 var glare: bool:
 	set(value):
 		glare = value
@@ -182,6 +191,7 @@ var default_values = {
 	color_left = Color("ff1a1a"),
 	color_right = Color("1a1aff"),
 	saber_tail = true,
+	trail_style = 1,
 	glare = true,
 	scenery = 1,
 	scenery_motion = true,
@@ -282,7 +292,7 @@ func load_old_config() -> void:
 	cube_cuts_falloff = Utils.get_bool(settings_dict, "cube_cuts_falloff", true, {"Web": false})
 	saber_tail = Utils.get_bool(settings_dict, "saber_tail", true, {"Web": false})
 	glare = Utils.get_bool(settings_dict, "glare", true, {"Android": false, "Web": false})
-	for key in ["scenery", "scenery_motion", "block_style", "neon_hazards", "cut_effects", "neon_hud"]:
+	for key in ["scenery", "scenery_motion", "block_style", "neon_hazards", "cut_effects", "neon_hud", "trail_style"]:
 		set(key, default_values[key])
 	show_debug_info = Utils.get_bool(settings_dict, "show_debug_info", false)
 	bombs_enabled = Utils.get_bool(settings_dict, "bombs_enabled", true)

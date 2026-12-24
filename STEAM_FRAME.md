@@ -20,7 +20,7 @@ Falls es nicht startet: `chmod +x OpenSaber.arm64`.
 
 - Bildrate: höchstens 90 Hz. Mit der Steam-Startoption `OPENSABER_HZ=120 %command%` geht mehr, mit `72` läuft es ruhiger.
 - Glow ("glare") ist aus. Im Spiel einschaltbar, schaltet aber Foveated Rendering ab und kostet viel Leistung.
-- Aussehen: "Scenery" (Umgebung), "Blocks" (Boxen) und "Saber Type" haben mehrere Varianten, dazu Schalter für Wände, Effekte und Punkteanzeige. "Classic look" und "New look" stellen alles auf einmal um.
+- Aussehen: "Scenery" (Umgebung), "Blocks" (Boxen), "Saber Type" (Schwerter) und "Saber Trail" (Schweif) haben mehrere Varianten, dazu Schalter für Wände, Effekte und Punkteanzeige. "Classic look" und "New look" stellen alles auf einmal um.
 - Falls es ruckelt: zuerst "Neon Hall" oder "Classic" als Scenery nehmen, "Aurora Lake" kostet am meisten.
 - Falls einem schwindlig wird: "Scenery Motion" ausschalten.
 - FPS-Anzeige: Debug-Info in den Spieleinstellungen.

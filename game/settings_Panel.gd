@@ -12,6 +12,7 @@ signal apply()
 @onready var neon_hazards_control := $ScrollContainer/VBox/neon_hazards as CheckButton
 @onready var cut_effects_control := $ScrollContainer/VBox/cut_effects as CheckButton
 @onready var neon_hud_control := $ScrollContainer/VBox/neon_hud as CheckButton
+@onready var trail_style_control := $ScrollContainer/VBox/TrailStyleRow/trail_style as OptionButton
 @onready var saber_tail_control := $ScrollContainer/VBox/saber_tail as CheckButton
 @onready var saber_thickness := $ScrollContainer/VBox/SaberThicknessRow/saber_thickness as HSlider
 @onready var cut_blocks := $ScrollContainer/VBox/cut_blocks as CheckButton
@@ -64,6 +65,9 @@ func set_controls_from_settings() -> void:
 	block_style_control.clear()
 	for s in Settings.BLOCK_STYLES:
 		block_style_control.add_item(s)
+	trail_style_control.clear()
+	for s in Settings.TRAIL_STYLES:
+		trail_style_control.add_item(s)
 	
 	show_collisions.button_pressed = get_tree().debug_collisions_hint
 	show_collisions.visible = OS.is_debug_build()
@@ -84,6 +88,7 @@ func set_controls_from_settings() -> void:
 	neon_hud_control.button_pressed = Settings.neon_hud
 	d_background.button_pressed = Settings.events
 	saber_control.select(Settings.saber_visual)
+	trail_style_control.select(Settings.trail_style)
 	show_debug_control.button_pressed = Settings.show_debug_info
 	bombs_enabled_control.button_pressed = Settings.bombs_enabled
 	ui_volume_slider.value = Settings.ui_volume
@@ -131,15 +136,18 @@ func _on_glare_toggled(button_pressed: bool) -> void:
 	Settings.glare = button_pressed
 
 func _on_all_classic_pressed() -> void:
-	_set_look(0, 0, 0, false)
+	_set_look(0, 0, 0, 0, false)
 
 func _on_all_new_pressed() -> void:
-	_set_look(maxi(Settings.scenery, 1), maxi(Settings.block_style, 1), 2, true)
+	# the first two sabers are the original ones
+	var saber := Settings.saber_visual if Settings.saber_visual >= 2 else 2
+	_set_look(maxi(Settings.scenery, 1), maxi(Settings.block_style, 1), saber, maxi(Settings.trail_style, 1), true)
 
-func _set_look(scenery: int, block_style: int, saber: int, effects: bool) -> void:
+func _set_look(scenery: int, block_style: int, saber: int, trail: int, effects: bool) -> void:
 	Settings.scenery = scenery
 	Settings.block_style = block_style
 	Settings.saber_visual = saber
+	Settings.trail_style = trail
 	Settings.neon_hazards = effects
 	Settings.cut_effects = effects
 	Settings.neon_hud = effects
@@ -168,6 +176,9 @@ func _on_d_background_toggled(button_pressed: bool) -> void:
 
 func _on_saber_item_selected(index: int) -> void:
 	Settings.saber_visual = index
+
+func _on_trail_style_item_selected(index: int) -> void:
+	Settings.trail_style = index
 
 func _on_show_debug_toggled(button_pressed: bool) -> void:
 	Settings.show_debug_info = button_pressed

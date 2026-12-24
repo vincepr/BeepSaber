@@ -24,8 +24,15 @@ Everything can be switched on its own in the settings, and the buttons **Classic
 
 ![Classic, Neon, Obsidian and Crystal blocks](doc/images/block_styles.jpg)
 
+**Sabers:** four blades with matching handles, next to the two original ones.
+
+![Neon blade, Obsidian blade, Crystal blade and Katana](doc/images/sabers.jpg)
+
+**Saber trails:** four styles that work with every saber.
+
+![Classic, Ribbon, Streaks and Sparks](doc/images/trails.jpg)
+
 **The rest:**
-- *Saber Type*: "Neon blade" with a glow around the blade
 - *Neon Walls and Bombs*: glass walls and glowing mines
 - *Cut Effects*: sparks, shock waves, and sparks when the sabers touch
 - *Neon Score Display*: large combo, multiplier, grade and song progress
@@ -40,6 +47,17 @@ All glow is painted by the shaders, so it works without the *Glow* setting, whic
 | Sunset Drive | 3.3 ms | Crystal | 4.7 ms |
 | Aurora Lake | 4.0 ms | | |
 
+Sabers and trails, while both sabers swing in Neon Hall, median of three alternating rounds:
+
+| saber with Ribbon trail | | trail with Neon blade | |
+|---|---|---|---|
+| Neon blade | 2.95 ms | Classic | 2.8 ms |
+| Obsidian blade | 3.0 ms | Ribbon | 2.95 ms |
+| Crystal blade | 3.0 ms | Streaks | 3.1 ms |
+| Katana | 3.2 ms | Sparks | 3.3 ms |
+
+The default saber with the Classic trail takes 2.9 ms in the same test.
+
 The new sceneries take 0.15 to 0.26 ms of CPU time per frame on a desktop PC.
 
 ## Performance
@@ -53,7 +71,7 @@ CPU time on a desktop PC, median. At 90 Hz a whole frame has 11.1 ms.
 | score text changes | 0.17 ms | 0.01 ms |
 | saber trail, every frame | 0.029 ms | 0.009 ms |
 
-Tags to compare: `v0.5.0-frame-pre` (native build only), `v0.5.0-frame-post` (with the optimizations), `v0.5.0-frame-neon` (with neon blocks), `v0.5.0-frame-scenery` (with everything above).
+Tags to compare: `v0.5.0-frame-pre` (native build only), `v0.5.0-frame-post` (with the optimizations), `v0.5.0-frame-neon` (with neon blocks), `v0.5.0-frame-scenery` (with sceneries, block styles and effects), `v0.5.0-frame-sabers` (with everything above).
 
 Installation and build steps: [STEAM_FRAME.md](STEAM_FRAME.md) (German).
 

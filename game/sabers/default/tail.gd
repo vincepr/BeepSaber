@@ -16,6 +16,7 @@ static var _strip: ArrayMesh
 var _base_positions := PackedVector3Array()
 var _tip_positions := PackedVector3Array()
 var _sample_times := PackedFloat32Array()
+var _travel := PackedFloat32Array()
 var _time := 0.0
 
 func _ready() -> void:
@@ -30,6 +31,16 @@ func _ready() -> void:
 	_base_positions.resize(SAMPLES)
 	_tip_positions.resize(SAMPLES)
 	_sample_times.resize(SAMPLES)
+	_travel.resize(SAMPLES)
+	_apply_style()
+	Settings.changed.connect(_on_setting_changed)
+
+func _on_setting_changed(key: StringName) -> void:
+	if key == &"trail_style":
+		_apply_style()
+
+func _apply_style() -> void:
+	material.set_shader_parameter(&"style", Settings.trail_style)
 
 static func _build_strip() -> ArrayMesh:
 	var vertices := PackedVector3Array()
@@ -61,18 +72,23 @@ func _process(delta: float) -> void:
 		_base_positions.fill(base)
 		_tip_positions.fill(tip)
 		_sample_times.fill(-1.0)
+		_travel.fill(0.0)
 	elif _time - _sample_times[1] >= MIN_SAMPLE_TIME:
 		_base_positions.insert(0, base)
 		_tip_positions.insert(0, tip)
 		_sample_times.insert(0, _time)
+		_travel.insert(0, 0.0)
 		_base_positions.resize(SAMPLES)
 		_tip_positions.resize(SAMPLES)
 		_sample_times.resize(SAMPLES)
+		_travel.resize(SAMPLES)
 	_base_positions[0] = base
 	_tip_positions[0] = tip
 	_sample_times[0] = _time
+	_travel[0] = _travel[1] + tip.distance_to(_tip_positions[1])
 	
 	material.set_shader_parameter(&"base_positions", _base_positions)
 	material.set_shader_parameter(&"tip_positions", _tip_positions)
 	material.set_shader_parameter(&"sample_times", _sample_times)
+	material.set_shader_parameter(&"sample_travel", _travel)
 	material.set_shader_parameter(&"now", _time)

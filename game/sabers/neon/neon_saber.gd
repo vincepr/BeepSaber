@@ -1,75 +1,75 @@
 extends DefaultSaber
 
-# The animations come from the default saber. They move "tip", and the glow
-# follows it.
+# The animations come from the default saber. They move "tip", and the blade and
+# its glow follow it.
 
-const HILT_PROFILE := [
-	# height, radius, glows
-	[-0.150, 0.000, 0], [-0.150, 0.013, 0], [-0.143, 0.017, 0], [-0.132, 0.017, 0], [-0.132, 0.0145, 1], [-0.127, 0.0145, 1],
-	[-0.127, 0.016, 0], [-0.035, 0.0145, 0], [-0.035, 0.0125, 1], [-0.029, 0.0125, 1], [-0.029, 0.0155, 0], [0.012, 0.0165, 0],
-	[0.012, 0.0140, 1], [0.018, 0.0140, 1], [0.018, 0.0195, 0], [0.034, 0.0225, 0], [0.046, 0.0190, 0], [0.050, 0.0130, 1], [0.050, 0.0, 1]]
-const HILT_SIDES := 16
+const BLADE_START := 0.05
+# radius of the glow, its strength, how far the blade is bent
+const GLOWS := {
+	&"round": [0.055, 1.0, 0.0],
+	&"obsidian": [0.060, 0.85, 0.0],
+	&"crystal": [0.060, 0.90, 0.0],
+	&"katana": [0.050, 0.90, 0.030],
+}
 
-static var _hilt_shape: ArrayMesh = null
+# "round" is the energy blade of the default saber, the others have a mesh in SaberShapes
+@export_enum("round", "obsidian", "crystal", "katana") var blade: String = "round"
+
+var _flash := 0.0
+var _shown_length := -1.0
 
 @onready var _glow := $Glow as MeshInstance3D
 @onready var _glow_material := _glow.material_override as ShaderMaterial
 @onready var _mirror_material := ($GlowMirrored as MeshInstance3D).material_override as ShaderMaterial
 @onready var _hilt := $Hilt_Mesh as MeshInstance3D
 @onready var _hilt_material := _hilt.material_override as ShaderMaterial
-
-var _flash := 0.0
-var _shown_length := -1.0
+@onready var _blade := get_node_or_null(^"Blade") as MeshInstance3D
+@onready var _blade_material := _blade.material_override as ShaderMaterial if _blade else null
 
 func _ready() -> void:
 	super()
-	if not _hilt_shape:
-		_hilt_shape = _build_hilt()
-	_hilt.mesh = _hilt_shape
+	_hilt.mesh = SaberShapes.hilt(blade)
+	if _blade:
+		_blade.mesh = SaberShapes.blade(blade)
+		_blade.position.y = BLADE_START
+		light_mesh.visible = false
 	for strip: MeshInstance3D in [_glow, $GlowMirrored]:
 		strip.mesh = SceneryBase._strip()
 		strip.custom_aabb = AABB(Vector3(-3, -3, -3), Vector3(6, 6, 6))
+	for material: ShaderMaterial in [_glow_material, _mirror_material]:
+		material.set_shader_parameter(&"strength", GLOWS[StringName(blade)][1])
+		material.set_shader_parameter(&"bow", GLOWS[StringName(blade)][2])
 
 func set_color(color: Color) -> void:
 	super(color)
-	for material: ShaderMaterial in [_glow_material, _mirror_material, _hilt_material]:
-		material.set_shader_parameter(&"color", color)
+	for material: ShaderMaterial in [_glow_material, _mirror_material, _hilt_material, _blade_material]:
+		if material:
+			material.set_shader_parameter(&"color", color)
 
 func set_thickness(value: float) -> void:
 	super(value)
+	if _blade:
+		_blade.scale.x = value
+		_blade.scale.z = value
 	for material: ShaderMaterial in [_glow_material, _mirror_material]:
-		material.set_shader_parameter(&"radius", 0.055 + 0.03 * value)
+		material.set_shader_parameter(&"radius", GLOWS[StringName(blade)][0] + 0.03 * value)
+		material.set_shader_parameter(&"bow", GLOWS[StringName(blade)][2] * value)
 
 func hit(time_offset: float) -> void:
 	_flash = 1.0
 	super(time_offset)
 
 func _process(delta: float) -> void:
-	var blade_length := maxf(tip.position.y - 0.05, 0.0)
+	var blade_length := maxf(tip.position.y - BLADE_START, 0.0)
 	if blade_length != _shown_length:
 		_shown_length = blade_length
 		_glow_material.set_shader_parameter(&"blade_length", blade_length)
 		_mirror_material.set_shader_parameter(&"blade_length", blade_length)
+		if _blade:
+			_blade.visible = blade_length > 0.01
+			_blade.scale.y = maxf(blade_length, 0.01) / SaberShapes.LENGTH
 	if _flash > 0.0:
 		_flash = maxf(_flash - delta * 6.0, 0.0)
 		_glow_material.set_shader_parameter(&"flash", _flash * _flash)
-
-# turns the profile around the y axis
-static func _build_hilt() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in HILT_PROFILE.size() - 1:
-		var low: Array = HILT_PROFILE[i]
-		var high: Array = HILT_PROFILE[i + 1]
-		var glows := float(low[2] == 1 and high[2] == 1)
-		var slope := Vector2(high[0] - low[0], low[1] - high[1]).normalized()
-		for side in HILT_SIDES:
-			var a := TAU * side / HILT_SIDES
-			var b := TAU * (side + 1) / HILT_SIDES
-			for corner: Array in [[low, a], [high, a], [high, b], [low, a], [high, b], [low, b]]:
-				var angle: float = corner[1]
-				var around := Vector3(cos(angle), 0, sin(angle))
-				st.set_uv(Vector2(glows, inverse_lerp(-0.15, 0.05, corner[0][0])))
-				st.set_normal(around * slope.x + Vector3.UP * slope.y)
-				st.add_vertex(around * (corner[0][1] as float) + Vector3.UP * (corner[0][0] as float))
-	return st.commit()
+		if _blade_material:
+			_blade_material.set_shader_parameter(&"flash", _flash * _flash)

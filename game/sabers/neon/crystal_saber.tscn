@@ -1,0 +1,15 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://game/sabers/neon/neon_saber.tscn" id="1"]
+[ext_resource type="Shader" path="res://game/sabers/neon/blade_crystal.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="blade"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+
+[node name="crystal_saber" instance=ExtResource("1")]
+blade = "crystal"
+
+[node name="Blade" type="MeshInstance3D" parent="." index="10"]
+layers = 3
+material_override = SubResource("blade")

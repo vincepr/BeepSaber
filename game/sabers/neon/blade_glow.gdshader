@@ -11,6 +11,9 @@ uniform float radius = 0.085;
 uniform float flash = 0.0;
 // 1.0 draws the mirror image in the floor of the sceneries
 uniform float mirrored = 0.0;
+uniform float strength = 1.0;
+// how far the middle of the blade is bent towards -z, see SaberShapes.bow()
+uniform float bow = 0.0;
 global uniform float floor_mirror;
 
 varying vec2 pos;
@@ -20,6 +23,7 @@ void vertex() {
 	float reach = radius * (1.0 + flash * 0.7);
 	pos = vec2((UV.x * 2.0 - 1.0) * reach, mix(-reach, blade_length + reach, UV.y));
 	vec3 center = MODEL_MATRIX[3].xyz + axis * (blade_start + pos.y);
+	center -= normalize(MODEL_MATRIX[2].xyz) * bow * sin(PI * clamp(pos.y / max(blade_length, 0.01), 0.0, 1.0));
 	if (mirrored > 0.5) {
 		center.y = -center.y;
 		axis.y = -axis.y;
@@ -36,7 +40,7 @@ void fragment() {
 	float glow = max(1.0 - d, 0.0);
 	// energy that runs up the blade
 	float energy = 0.85 + 0.15 * sin(pos.y * 38.0 - TIME * 22.0) * sin(pos.y * 13.0 - TIME * 9.0);
-	ALBEDO = color.rgb * (glow * glow * 0.75 + glow * glow * glow * glow * 0.8) * energy * (1.0 + flash * 1.5);
+	ALBEDO = color.rgb * (glow * glow * 0.75 + glow * glow * glow * glow * 0.8) * energy * (strength + flash * 1.5);
 	if (mirrored > 0.5) {
 		ALBEDO *= 1.6;
 	}

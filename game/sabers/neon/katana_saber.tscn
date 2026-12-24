@@ -1,0 +1,24 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://game/sabers/neon/neon_saber.tscn" id="1"]
+[ext_resource type="Shader" path="res://game/sabers/neon/blade_katana.gdshader" id="2"]
+[ext_resource type="Shader" path="res://game/sabers/neon/hilt.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="blade"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+
+[sub_resource type="ShaderMaterial" id="hilt"]
+resource_local_to_scene = true
+shader = ExtResource("3")
+shader_parameter/wrapped = 1.0
+
+[node name="katana_saber" instance=ExtResource("1")]
+blade = "katana"
+
+[node name="Hilt_Mesh" parent="." index="1"]
+material_override = SubResource("hilt")
+
+[node name="Blade" type="MeshInstance3D" parent="." index="10"]
+layers = 3
+material_override = SubResource("blade")
