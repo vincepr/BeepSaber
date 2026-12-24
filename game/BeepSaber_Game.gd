@@ -43,6 +43,7 @@ var gamestate: GameState = gamestate_bootup
 @onready var multiplier_label := $Multiplier_Label as Label3D
 @onready var point_label := $Point_Label as Label3D
 @onready var percent_indicator := $Percent_Indicator as PercentIndicator
+@onready var neon_hud := $NeonHud as NeonHud
 
 @onready var map_source_dialogs := $MapSourceDialogs as Node3D
 @onready var online_search_keyboard := $Keyboard_online_search as OQ_UI2DKeyboard
@@ -182,6 +183,7 @@ func _ready() -> void:
 	GlobalReferences.bomb_pool = $BombPool
 	GlobalReferences.wall_pool = $WallPool
 	GlobalReferences.arc_pool = $ArcPool
+	GlobalReferences.cut_effects = $CutEffects
 	GlobalReferences.bomb_pool.presize(30)
 	GlobalReferences.wall_pool.presize(30)
 	GlobalReferences.arc_pool.presize(10)
@@ -228,6 +230,8 @@ func on_settings_changed(key: StringName) -> void:
 			update_left_color(Settings.color_left)
 		&"color_right":
 			update_right_color(Settings.color_right)
+		&"neon_hud":
+			_display_points()
 		&"events":
 			disable_events(not Settings.events)
 		&"show_debug_info":
@@ -249,6 +253,7 @@ func update_left_color(color: Color) -> void:
 	goggles_shader.set_shader_parameter(&"left_color", color)
 	event_driver.update_left_color(color)
 	standing_ground.update_left_color(color)
+	_update_color_users()
 
 func update_right_color(color: Color) -> void:
 	if !left_saber:
@@ -258,6 +263,12 @@ func update_right_color(color: Color) -> void:
 	goggles_shader.set_shader_parameter(&"right_color", color)
 	event_driver.update_right_color(color)
 	standing_ground.update_right_color(color)
+	_update_color_users()
+
+func _update_color_users() -> void:
+	neon_hud.set_colors(Arc.left_color, Arc.right_color)
+	RenderingServer.global_shader_parameter_set(&"saber_color_left", SceneryDriver.to_light(Arc.left_color))
+	RenderingServer.global_shader_parameter_set(&"saber_color_right", SceneryDriver.to_light(Arc.right_color))
 
 func disable_events(disabled: bool) -> void:
 	event_driver.disabled = disabled
@@ -275,6 +286,9 @@ func _clear_track() -> void:
 			c.queue_free()
 
 func _display_points() -> void:
+	# these displays are hidden then, see NeonHud
+	if Settings.neon_hud: return
+	
 	var hit_rate: float
 	if Scoreboard.right_notes+Scoreboard.wrong_notes > 0:
 		hit_rate = Scoreboard.right_notes/(Scoreboard.right_notes+Scoreboard.wrong_notes)

@@ -37,6 +37,14 @@
 [ext_resource type="PackedScene" uid="uid://dvj8dorx2l7s0" path="res://game/BeepCube/BeepCube.tscn" id="33_nc705"]
 [ext_resource type="PackedScene" uid="uid://b62c3hkjmky75" path="res://game/Chain/ChainLink.tscn" id="34_tsovg"]
 
+[ext_resource type="Script" path="res://game/Scenery/SceneryDriver.gd" id="40_scenery"]
+[ext_resource type="Script" path="res://game/Effects/CutEffects.gd" id="41_effects"]
+[ext_resource type="Shader" path="res://game/Effects/cut_effect.gdshader" id="42_effects"]
+[ext_resource type="Script" path="res://game/Hud/NeonHud.gd" id="43_hud"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_effects"]
+shader = ExtResource("42_effects")
+
 [sub_resource type="Environment" id="1"]
 background_mode = 2
 sky = ExtResource("14")
@@ -189,6 +197,23 @@ outline_size = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1, -2.5)
 material_override = SubResource("ShaderMaterial_6dld2")
 mesh = SubResource("QuadMesh_02xdc")
+
+[node name="SceneryDriver" type="Node3D" parent="." node_paths=PackedStringArray("event_driver", "song_player")]
+script = ExtResource("40_scenery")
+event_driver = NodePath("../event_driver")
+song_player = NodePath("../SongPlayer")
+
+[node name="CutEffects" type="MultiMeshInstance3D" parent="." node_paths=PackedStringArray("left_saber", "right_saber")]
+layers = 3
+material_override = SubResource("ShaderMaterial_effects")
+script = ExtResource("41_effects")
+left_saber = NodePath("../XROrigin3D/LeftController/LeftLightSaber")
+right_saber = NodePath("../XROrigin3D/RightController/RightLightSaber")
+
+[node name="NeonHud" type="Node3D" parent="." node_paths=PackedStringArray("classic_displays", "song_player")]
+script = ExtResource("43_hud")
+classic_displays = [NodePath("../Multiplier_Label"), NodePath("../Point_Label"), NodePath("../Percent_Indicator")]
+song_player = NodePath("../SongPlayer")
 
 [node name="EndScore" parent="." instance=ExtResource("20_fgfws")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.60386, -0.777581)

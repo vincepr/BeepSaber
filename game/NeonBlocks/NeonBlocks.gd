@@ -1,7 +1,7 @@
 extends RefCounted
 class_name NeonBlocks
 
-# Meshes and materials of the "neon blocks" look (Settings.neon_blocks).
+# Meshes and materials of all block styles but the classic one (Settings.block_style).
 # Whole blocks of one color and symbol share a material. Only cut halves need
 # their own, because each has its own cut.
 
@@ -12,6 +12,7 @@ const LINK_SIZE := Vector3(0.5, 0.1, 0.5)
 
 static var shader := preload("res://game/NeonBlocks/neon_block.gdshader")
 static var cut_shader := preload("res://game/NeonBlocks/neon_block_cut.gdshader")
+static var mirror_shader := preload("res://game/NeonBlocks/block_mirror.gdshader")
 static var note_mesh := _build_rounded_box(NOTE_SIZE, 0.045, 3)
 static var link_mesh := _build_rounded_box(LINK_SIZE, 0.02, 2)
 
@@ -26,9 +27,15 @@ static func get_material(symbol: Symbol, color: Color, saber: int, is_chain_head
 		material.set_shader_parameter(&"symbol", symbol)
 		if is_chain_head:
 			material.set_shader_parameter(&"is_chain_head", true)
+		material.next_pass = ShaderMaterial.new()
+		(material.next_pass as ShaderMaterial).shader = mirror_shader
 		_materials[key] = material
 	if material.get_shader_parameter(&"color") != color:
 		material.set_shader_parameter(&"color", color)
+		(material.next_pass as ShaderMaterial).set_shader_parameter(&"color", color)
+	if material.get_shader_parameter(&"style") != Settings.block_style:
+		material.set_shader_parameter(&"style", Settings.block_style)
+		(material.next_pass as ShaderMaterial).set_shader_parameter(&"style", Settings.block_style)
 	return material
 
 # a box whose edges and corners are quarter circles

@@ -166,6 +166,50 @@ right_saber={
 "type": "vec3",
 "value": Vector3(0.5, 0, 0)
 }
+show_back={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+show_rings={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+show_left={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+show_right={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+show_center={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+saber_color_left={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+saber_color_right={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+beat_pulse={
+"type": "float",
+"value": 0.0
+}
+track_travel={
+"type": "float",
+"value": 0.0
+}
+floor_mirror={
+"type": "float",
+"value": 0.0
+}
+music={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 
 [xr]
 

@@ -1,6 +1,12 @@
 extends Node3D
 class_name EventDriver
 
+# the sceneries follow the light show of the map through these
+signal light_changed(type: int, color: Color)
+signal rings_spun()
+signal rings_zoomed(zoomed_in: bool)
+signal laser_speed_changed(type: int, speed: float)
+
 var ring_rot_speed := 0.0
 var ring_rot_inv_dir := false
 var rings_in := false
@@ -39,6 +45,13 @@ func _ready() -> void:
 				shader_param,
 				(sphere_material.get_shader_parameter(shader_param) as float) * 2.2
 			)
+
+# the original level can be replaced by a scenery
+func set_level_enabled(enabled: bool) -> void:
+	($Level as Node3D).visible = enabled
+	set_process(enabled)
+	for player: AnimationPlayer in [ring_anim_player, left_laser_anim_player, right_laser_anim_player]:
+		player.active = enabled
 
 func _process(delta: float) -> void:
 	# update the level animations
@@ -115,16 +128,20 @@ func process_event(data: EventInfo) -> void:
 				@warning_ignore("return_value_discarded")
 				ringtween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).tween_property(self, ^"ring_rot_speed", 0.0, 2.0).from(3.0)
 				ringtween.play()
+				rings_spun.emit()
 			9:
 				ring_anim_player.stop(false)
 				ring_anim_player.play(&"out" if rings_in else &"in")
 				rings_in = not rings_in
+				rings_zoomed.emit(rings_in)
 			12:
 				var val := float(data.value) * 0.125
+				laser_speed_changed.emit(EventInfo.TYPE_LEFT_WAVING_LASERS, float(data.value))
 				left_laser_anim_player.speed_scale = val
 				left_laser_anim_player.seek(randf_range(0.0, left_laser_anim_player.current_animation_length), true)
 			13:
 				var val := float(data.value) * 0.125
+				laser_speed_changed.emit(EventInfo.TYPE_RIGHT_WAVING_LASERS, float(data.value))
 				right_laser_anim_player.speed_scale = val
 				right_laser_anim_player.seek(randf_range(0.0, right_laser_anim_player.current_animation_length), true)
 
@@ -243,3 +260,4 @@ func fade_light(type: int, from: Color, to: Color, turn_off_after_fade: bool, tr
 
 func _on_Tween_tween_step(value: Color, id: int) -> void:
 	sphere_material.set_shader_parameter("bg_%d_intensity"%id,value.v)
+	light_changed.emit(id, value)

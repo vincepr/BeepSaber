@@ -7,8 +7,19 @@ const CONFIG_PATH := "user://config.ini"
 const OLD_CONFIG_PATH := "user://config.dat"
 var SABER_VISUALS: Array[PackedStringArray] = [
 	PackedStringArray(["Default saber","res://game/sabers/default/default_saber.tscn"]),
-	PackedStringArray(["Particle sword","res://game/sabers/particles/particles_saber.tscn"])
+	PackedStringArray(["Particle sword","res://game/sabers/particles/particles_saber.tscn"]),
+	PackedStringArray(["Neon blade","res://game/sabers/neon/neon_saber.tscn"])
 ]
+# the first one is the original level, which lives in event_driver.tscn
+var SCENERIES: Array[PackedStringArray] = [
+	PackedStringArray(["Classic", ""]),
+	PackedStringArray(["Neon Hall", "res://game/Scenery/neon_hall.gd"]),
+	PackedStringArray(["Sunset Drive", "res://game/Scenery/sunset_drive.gd"]),
+	PackedStringArray(["Crystal Space", "res://game/Scenery/crystal_space.gd"]),
+	PackedStringArray(["Aurora Lake", "res://game/Scenery/aurora_lake.gd"])
+]
+# the order matches the styles in neon_block.gdshaderinc, which start at Neon
+const BLOCK_STYLES: PackedStringArray = ["Classic", "Neon", "Obsidian", "Crystal"]
 
 signal changed(name: StringName)
 
@@ -60,10 +71,30 @@ var glare: bool:
 	set(value):
 		glare = value
 		set_and_emit(&"glare", value)
-var neon_blocks: bool:
+var scenery: int:
 	set(value):
-		neon_blocks = value
-		set_and_emit(&"neon_blocks", value)
+		scenery = clampi(value, 0, SCENERIES.size() - 1)
+		set_and_emit(&"scenery", scenery)
+var scenery_motion: bool:
+	set(value):
+		scenery_motion = value
+		set_and_emit(&"scenery_motion", value)
+var block_style: int:
+	set(value):
+		block_style = clampi(value, 0, BLOCK_STYLES.size() - 1)
+		set_and_emit(&"block_style", block_style)
+var neon_hazards: bool:
+	set(value):
+		neon_hazards = value
+		set_and_emit(&"neon_hazards", value)
+var cut_effects: bool:
+	set(value):
+		cut_effects = value
+		set_and_emit(&"cut_effects", value)
+var neon_hud: bool:
+	set(value):
+		neon_hud = value
+		set_and_emit(&"neon_hud", value)
 var show_debug_info: bool:
 	set(value):
 		show_debug_info = value
@@ -140,6 +171,8 @@ const platform_default_values = {
 		saber_tail = false,
 		cube_cuts_falloff = false,
 		events = false,
+		scenery = 0,
+		cut_effects = false,
 	},
 }
 
@@ -150,11 +183,16 @@ var default_values = {
 	color_right = Color("1a1aff"),
 	saber_tail = true,
 	glare = true,
-	neon_blocks = true,
+	scenery = 1,
+	scenery_motion = true,
+	block_style = 1,
+	neon_hazards = true,
+	cut_effects = true,
+	neon_hud = true,
 	show_debug_info = false,
 	bombs_enabled = true,
 	events = true,
-	saber_visual = 0,
+	saber_visual = 2,
 	ui_volume = 10.0,
 	left_saber_offset_pos = Vector3.ZERO,
 	left_saber_offset_rot = Vector3.ZERO,
@@ -184,6 +222,11 @@ func reload() -> void:
 	if config_error != OK:
 		vr.log_file_error(config_error, CONFIG_PATH, "reload() in Settings.gd")
 		return
+	
+	# this was a simple switch in 0.5.0-frame-neon
+	if config.get_value(SECTION, "neon_blocks", true) == false:
+		config.set_value(SECTION, "block_style", 0)
+	config.set_value(SECTION, "neon_blocks", null)
 	
 	for key in default_values:
 		set(key, cast_or_default(key))
@@ -239,7 +282,8 @@ func load_old_config() -> void:
 	cube_cuts_falloff = Utils.get_bool(settings_dict, "cube_cuts_falloff", true, {"Web": false})
 	saber_tail = Utils.get_bool(settings_dict, "saber_tail", true, {"Web": false})
 	glare = Utils.get_bool(settings_dict, "glare", true, {"Android": false, "Web": false})
-	neon_blocks = true
+	for key in ["scenery", "scenery_motion", "block_style", "neon_hazards", "cut_effects", "neon_hud"]:
+		set(key, default_values[key])
 	show_debug_info = Utils.get_bool(settings_dict, "show_debug_info", false)
 	bombs_enabled = Utils.get_bool(settings_dict, "bombs_enabled", true)
 	events = Utils.get_bool(settings_dict, "events", true, {"Web": false})

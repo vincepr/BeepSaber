@@ -40,6 +40,7 @@ void fragment() {
 	} else {
 		// the inside: hottest in the middle, darker towards the shell
 		float depth = clamp(cut_distance * 4.0, 0.0, 1.0);
-		ALBEDO = mix(vec3(1.0), color.rgb * 1.3, sqrt(depth));
+		ALBEDO = mix(vec3(1.0), color.rgb * 1.25, smoothstep(0.0, 0.30, depth));
+		ALBEDO *= 1.0 - 0.45 * smoothstep(0.35, 1.0, depth);
 	}
 }

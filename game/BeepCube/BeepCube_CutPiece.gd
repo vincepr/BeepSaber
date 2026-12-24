@@ -60,6 +60,7 @@ func set_chain_head(is_chain_head: bool) -> void:
 func set_look(mesh_in: Mesh, shader: Shader) -> void:
 	mesh.mesh = mesh_in
 	(mesh.material_override as ShaderMaterial).shader = shader
+	(mesh.material_override as ShaderMaterial).set_shader_parameter(&"style", Settings.block_style)
 
 func set_symbol(symbol: NeonBlocks.Symbol) -> void:
 	mesh.material_override.set_shader_parameter(&"symbol", symbol)

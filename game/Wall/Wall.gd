@@ -4,6 +4,18 @@ class_name Wall
 var despawn_z: float
 var speed: float
 
+@onready var _mesh := $WallMeshOrientation/WallMesh as MeshInstance3D
+@onready var _classic_material := _mesh.material_override as ShaderMaterial
+
+func _ready() -> void:
+	_apply_look()
+	@warning_ignore("return_value_discarded")
+	Settings.changed.connect(func(key: StringName) -> void:
+		if key == &"neon_hazards": _apply_look())
+
+func _apply_look() -> void:
+	_mesh.material_override = preload("res://game/Wall/neon_wall.tres") if Settings.neon_hazards else _classic_material
+
 func _physics_process(delta: float) -> void:
 	if Scoreboard.paused: return
 	transform.origin.z += speed * delta
@@ -27,8 +39,7 @@ func spawn(wall_info: ObstacleInfo, current_beat: float) -> void:
 	process_mode = Node.PROCESS_MODE_INHERIT
 	visible = true
 	
-	var mesh := $WallMeshOrientation/WallMesh as MeshInstance3D
-	var m := mesh.mesh as BoxMesh
+	var m := _mesh.mesh as BoxMesh
 	var shape := ($WallMeshOrientation/WallArea/CollisionShape3D as CollisionShape3D).shape as BoxShape3D
 	
 	var x_size := wall_info.width * Constants.LANE_DISTANCE
@@ -39,7 +50,7 @@ func spawn(wall_info: ObstacleInfo, current_beat: float) -> void:
 	m.size = size
 	shape.size = size
 	despawn_z = Constants.MISS_Z + depth
-	(mesh.material_override as ShaderMaterial).set_shader_parameter(&"size", size)
+	_classic_material.set_shader_parameter(&"size", size)
 	
 	transform.origin.x = (0.5 * wall_info.width + wall_info.line_index - 2) * Constants.LANE_DISTANCE
 	transform.origin.y = (0.5 * wall_info.height + wall_info.line_layer) * Constants.LANE_DISTANCE

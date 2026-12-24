@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://cxpnql8hhru8j" path="res://game/Bomb/BombMesh.tscn" id="1"]
 [ext_resource type="Script" path="res://game/Bomb/Bomb.gd" id="2"]
+[ext_resource type="Script" path="res://game/Bomb/NeonBombMesh.gd" id="3"]
 
 [sub_resource type="SphereShape3D" id="1"]
 radius = 0.154
@@ -58,6 +59,10 @@ transform = Transform3D(-0.0707107, 6.18172e-09, 0.0707107, -8.74228e-09, -0.1, 
 
 [node name="Mesh" parent="BombAnimation" instance=ExtResource("1")]
 transform = Transform3D(0.18, 0, 0, 0, 0.18, 0, 0, 0, 0.18, 0, 0, 0)
+
+[node name="NeonMesh" type="MeshInstance3D" parent="BombAnimation"]
+layers = 3
+script = ExtResource("3")
 
 [node name="Area3D" type="Area3D" parent="." groups=["bomb"]]
 collision_layer = 16

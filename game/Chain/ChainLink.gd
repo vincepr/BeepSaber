@@ -30,11 +30,11 @@ func _ready() -> void:
 	Settings.changed.connect(_on_settings_changed)
 
 func _on_settings_changed(key: StringName) -> void:
-	if key == &"neon_blocks":
+	if key == &"block_style":
 		_apply_look()
 
 func _apply_look() -> void:
-	var neon := Settings.neon_blocks
+	var neon := Settings.block_style > 0
 	mi.mesh = NeonBlocks.link_mesh if neon else _mesh
 	var cut_shader: Shader = NeonBlocks.cut_shader if neon else _mat.shader
 	piece_left.set_look(mi.mesh, cut_shader)
@@ -115,7 +115,7 @@ func spawn(chain_info: ChainInfo, current_beat: float, head_pos: Vector2, tail_p
 	
 	piece_left.set_color(color)
 	piece_right.set_color(color)
-	if Settings.neon_blocks:
+	if Settings.block_style > 0:
 		mi.material_override = NeonBlocks.get_material(NeonBlocks.Symbol.LINK, color, which_saber)
 	else:
 		_mat.set_shader_parameter(&"color", color)
@@ -141,11 +141,15 @@ func hide_cube() -> void:
 	# disable processing on this node and all children to help with performance
 	process_mode = Node.PROCESS_MODE_DISABLED # disable to help with performance
 
-func cut(saber_type: int, _cut_speed: Vector3, cut_plane: Plane, _controller: BeepSaberController) -> void:
+func cut(saber_type: int, cut_speed: Vector3, cut_plane: Plane, _controller: BeepSaberController) -> void:
 	if saber_type == which_saber:
 		Scoreboard.chain_link_cut(transform.origin)
 	else:
 		Scoreboard.bad_cut(transform.origin)
+	
+	if Settings.cut_effects:
+		var color := Map.color_left if which_saber == 0 else Map.color_right
+		GlobalReferences.cut_effects.show_cut(global_position, cut_speed, color, saber_type == which_saber, 0.55)
 	
 	hide_cube()
 	if Settings.cube_cuts_falloff:

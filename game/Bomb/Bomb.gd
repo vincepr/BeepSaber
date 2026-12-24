@@ -4,6 +4,16 @@ class_name Bomb
 @export var min_speed := 0.5
 @onready var collision_shape := $Area3D/CollisionShape3D as CollisionShape3D
 
+func _ready() -> void:
+	_apply_look()
+	@warning_ignore("return_value_discarded")
+	Settings.changed.connect(func(key: StringName) -> void:
+		if key == &"neon_hazards": _apply_look())
+
+func _apply_look() -> void:
+	($BombAnimation/Mesh as Node3D).visible = not Settings.neon_hazards
+	($BombAnimation/NeonMesh as Node3D).visible = Settings.neon_hazards
+
 func set_collision_disabled(value: bool) -> void:
 	if collision_shape.disabled != value:
 		collision_shape.disabled = value
@@ -13,6 +23,8 @@ func cut(saber_type: int, cut_speed: Vector3, cut_plane: Plane, controller: Beep
 	# several saber raycasts can hit the same bomb in one physics frame
 	if is_released(): return
 	Scoreboard.bad_cut(transform.origin)
+	if Settings.cut_effects:
+		GlobalReferences.cut_effects.show_explosion(global_position)
 	retire()
 
 func on_miss() -> void:

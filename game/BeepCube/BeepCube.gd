@@ -39,11 +39,11 @@ func _ready() -> void:
 	Settings.changed.connect(_on_settings_changed)
 
 func _on_settings_changed(key: StringName) -> void:
-	if key == &"neon_blocks":
+	if key == &"block_style":
 		_apply_look()
 
 func _apply_look() -> void:
-	var neon := Settings.neon_blocks
+	var neon := Settings.block_style > 0
 	mi.mesh = NeonBlocks.note_mesh if neon else _mesh
 	var cut_shader: Shader = NeonBlocks.cut_shader if neon else _mat.shader
 	piece_left.set_look(mi.mesh, cut_shader)
@@ -75,7 +75,7 @@ func spawn(note_info: ColorNoteInfo, current_beat: float) -> void:
 	
 	piece_left.set_color(color)
 	piece_right.set_color(color)
-	if Settings.neon_blocks:
+	if Settings.block_style > 0:
 		var symbol := NeonBlocks.Symbol.DOT if is_dot else NeonBlocks.Symbol.ARROW
 		mi.material_override = NeonBlocks.get_material(symbol, color, which_saber)
 		piece_left.set_symbol(symbol)
@@ -127,7 +127,7 @@ func hide_cube() -> void:
 	process_mode = Node.PROCESS_MODE_DISABLED
 
 func make_chain_head() -> void:
-	if Settings.neon_blocks:
+	if Settings.block_style > 0:
 		var symbol := NeonBlocks.Symbol.DOT if is_dot else NeonBlocks.Symbol.ARROW
 		var color := Map.color_left if which_saber == 0 else Map.color_right
 		mi.material_override = NeonBlocks.get_material(symbol, color, which_saber, true)
@@ -170,6 +170,10 @@ func cut(saber_type: int, cut_speed: Vector3, cut_plane: Plane, controller: Beep
 	# reset the movement tracking volume for the next cut
 	controller.reset_movement_aabb()
 	
+	if Settings.cut_effects:
+		var color := Map.color_left if which_saber == 0 else Map.color_right
+		GlobalReferences.cut_effects.show_cut(global_position, cut_speed, color, saber_type == which_saber)
+	
 	hide_cube()
 	if Settings.cube_cuts_falloff:
 		_start_cut_pieces(cut_plane)
@@ -197,6 +201,7 @@ func _start_cut_pieces(cutplane: Plane) -> void:
 	piece_left.apply_central_impulse(-split_vector)
 	piece_right.apply_central_impulse(split_vector)
 	
-	slice_particles.global_transform.origin = global_transform.origin
-	slice_particles.rotation.z = cut_angle_abs+TAU*0.25
-	slice_particles.fire()
+	if not Settings.cut_effects:
+		slice_particles.global_transform.origin = global_transform.origin
+		slice_particles.rotation.z = cut_angle_abs+TAU*0.25
+		slice_particles.fire()

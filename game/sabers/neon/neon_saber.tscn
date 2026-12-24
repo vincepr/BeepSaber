@@ -1,0 +1,43 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="PackedScene" uid="uid://bw3rjal5qlu0p" path="res://game/sabers/default/default_saber.tscn" id="1"]
+[ext_resource type="Script" path="res://game/sabers/neon/neon_saber.gd" id="2"]
+[ext_resource type="Shader" path="res://game/sabers/neon/blade.gdshader" id="3"]
+[ext_resource type="Shader" path="res://game/sabers/neon/blade_glow.gdshader" id="4"]
+[ext_resource type="Shader" path="res://game/sabers/neon/hilt.gdshader" id="5"]
+
+[sub_resource type="ShaderMaterial" id="blade"]
+resource_local_to_scene = true
+shader = ExtResource("3")
+
+[sub_resource type="ShaderMaterial" id="hilt"]
+resource_local_to_scene = true
+shader = ExtResource("5")
+
+[sub_resource type="ShaderMaterial" id="glow"]
+resource_local_to_scene = true
+shader = ExtResource("4")
+
+[sub_resource type="ShaderMaterial" id="glow_mirrored"]
+resource_local_to_scene = true
+render_priority = -20
+shader = ExtResource("4")
+shader_parameter/mirrored = 1.0
+
+[node name="neon_saber" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="LightSaber_Mesh" parent="." index="0"]
+material_override = SubResource("blade")
+
+[node name="Hilt_Mesh" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+material_override = SubResource("hilt")
+
+[node name="Glow" type="MeshInstance3D" parent="." index="8"]
+layers = 3
+material_override = SubResource("glow")
+
+[node name="GlowMirrored" type="MeshInstance3D" parent="." index="9"]
+layers = 3
+material_override = SubResource("glow_mirrored")

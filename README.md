@@ -6,16 +6,41 @@ This fork tries to improve the experience and make it more of it's own game inst
 
 
 
-# Steam Frame build and Neon Blocks
-This fork of [leandrodreamer/BeepSaber](https://github.com/leandrodreamer/BeepSaber) adds a native Linux ARM64 build for the Steam Frame, removes frame spikes during songs and has a new look for the blocks. It has not been tested on a real Steam Frame yet.
+# Steam Frame build and new looks
+This fork of [leandrodreamer/BeepSaber](https://github.com/leandrodreamer/BeepSaber) adds a native Linux ARM64 build for the Steam Frame, removes frame spikes during songs and has new looks for the whole game. It has not been tested on a real Steam Frame or in any other headset yet.
 
-## Neon Blocks
-Left the default look, right the new one. Switch between them with **Neon Blocks** in the settings.
+## Looks
+Left the default look, right the new one:
 
-![Default blocks on the left, Neon Blocks on the right](doc/images/neon_blocks_closeup.jpg)
-![The same comparison during a song](doc/images/neon_blocks_ingame.jpg)
+![Default look on the left, new look on the right](doc/images/look_comparison.jpg)
 
-The blocks have rounded edges, reflections, a recessed glowing arrow and a hot cut surface, and they light up when a saber comes close. There are no post effects involved. With the view full of blocks a frame took 4.1 ms on the GPU, compared to 4.6 ms with the default look (Intel UHD, 1280x720).
+Everything can be switched on its own in the settings, and the buttons **Classic look** and **New look** change all of it at once.
+
+**Scenery:** four new worlds. They follow the light events of the map, and their equalizers, mountains and signs move with the music. *Scenery Motion* turns the movement off.
+
+![Neon Hall, Sunset Drive, Crystal Space and Aurora Lake](doc/images/sceneries.jpg)
+
+**Blocks:** four styles.
+
+![Classic, Neon, Obsidian and Crystal blocks](doc/images/block_styles.jpg)
+
+**The rest:**
+- *Saber Type*: "Neon blade" with a glow around the blade
+- *Neon Walls and Bombs*: glass walls and glowing mines
+- *Cut Effects*: sparks, shock waves, and sparks when the sabers touch
+- *Neon Score Display*: large combo, multiplier, grade and song progress
+
+All glow is painted by the shaders, so it works without the *Glow* setting, which would switch off foveated rendering. GPU time per frame on an Intel UHD at 1280x720, one run each:
+
+| scenery without blocks | | view full of blocks, in Neon Hall | |
+|---|---|---|---|
+| Classic look | 2.6 ms | Classic | 4.7 ms |
+| Neon Hall | 2.7 ms | Neon | 3.8 ms |
+| Crystal Space | 3.2 ms | Obsidian | 4.0 ms |
+| Sunset Drive | 3.3 ms | Crystal | 4.7 ms |
+| Aurora Lake | 4.0 ms | | |
+
+The new sceneries take 0.15 to 0.26 ms of CPU time per frame on a desktop PC.
 
 ## Performance
 CPU time on a desktop PC, median. At 90 Hz a whole frame has 11.1 ms.
@@ -28,7 +53,7 @@ CPU time on a desktop PC, median. At 90 Hz a whole frame has 11.1 ms.
 | score text changes | 0.17 ms | 0.01 ms |
 | saber trail, every frame | 0.029 ms | 0.009 ms |
 
-Tags to compare: `v0.5.0-frame-pre` (native build only), `v0.5.0-frame-post` (with the optimizations), `v0.5.0-frame-neon` (with Neon Blocks).
+Tags to compare: `v0.5.0-frame-pre` (native build only), `v0.5.0-frame-post` (with the optimizations), `v0.5.0-frame-neon` (with neon blocks), `v0.5.0-frame-scenery` (with everything above).
 
 Installation and build steps: [STEAM_FRAME.md](STEAM_FRAME.md) (German).
 
