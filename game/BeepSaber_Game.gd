@@ -40,8 +40,8 @@ var gamestate: GameState = gamestate_bootup
 @onready var points_label_driver := $Points_label_driver as PointsLabelDriver
 @onready var event_driver := $event_driver as EventDriver
 
-@onready var multiplier_label := $Multiplier_Label as MeshInstance3D
-@onready var point_label := $Point_Label as MeshInstance3D
+@onready var multiplier_label := $Multiplier_Label as Label3D
+@onready var point_label := $Point_Label as Label3D
 @onready var percent_indicator := $Percent_Indicator as PercentIndicator
 
 @onready var map_source_dialogs := $MapSourceDialogs as Node3D
@@ -179,6 +179,12 @@ func _ready() -> void:
 	GlobalReferences.link_pool = $ChainLinkPool
 	GlobalReferences.cube_pool.presize(100)
 	GlobalReferences.link_pool.presize(100)
+	GlobalReferences.bomb_pool = $BombPool
+	GlobalReferences.wall_pool = $WallPool
+	GlobalReferences.arc_pool = $ArcPool
+	GlobalReferences.bomb_pool.presize(30)
+	GlobalReferences.wall_pool.presize(30)
+	GlobalReferences.arc_pool.presize(10)
 	
 	var xr_camera := $XROrigin3D/XRCamera3D as XRCamera3D
 	vr.initialize(
@@ -239,8 +245,7 @@ func update_left_color(color: Color) -> void:
 	if !left_saber:
 		await get_tree().process_frame
 	left_saber.set_color(color)
-	Arc.left_material.set_shader_parameter(&"color", color)
-	Arc.left_material_magnet.set_shader_parameter(&"color", color)
+	Arc.left_color = color
 	goggles_shader.set_shader_parameter(&"left_color", color)
 	event_driver.update_left_color(color)
 	standing_ground.update_left_color(color)
@@ -249,8 +254,7 @@ func update_right_color(color: Color) -> void:
 	if !left_saber:
 		await get_tree().process_frame
 	right_saber.set_color(color)
-	Arc.right_material.set_shader_parameter(&"color", color)
-	Arc.right_material_magnet.set_shader_parameter(&"color", color)
+	Arc.right_color = color
 	goggles_shader.set_shader_parameter(&"right_color", color)
 	event_driver.update_right_color(color)
 	standing_ground.update_right_color(color)
@@ -277,8 +281,8 @@ func _display_points() -> void:
 	else:
 		hit_rate = 1.0
 	
-	(point_label.mesh as TextMesh).text = "Score: %6d" % Scoreboard.points
-	(multiplier_label.mesh as TextMesh).text = "x %d\nCombo %d" % [Scoreboard.multiplier, Scoreboard.combo]
+	point_label.text = "Score: %6d" % Scoreboard.points
+	multiplier_label.text = "x %d\nCombo %d" % [Scoreboard.multiplier, Scoreboard.combo]
 	percent_indicator.update_percent(hit_rate)
 
 # accessor method for the player name selector UI element
@@ -385,6 +389,8 @@ func _on_ScenePool_new_scene_instanced(obj: Node3D, during_presizing: bool) -> v
 			obj.hide_cube()
 		elif obj is ChainLink:
 			obj.hide_cube()
+		elif obj.has_method(&"retire"):
+			obj.retire()
 		else:
 			obj.visible = false
 

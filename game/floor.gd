@@ -17,6 +17,11 @@ var C_RIGHT := Color()
 
 var is_disabled := false
 
+# every timer step takes 1/255 off the burn marks. once they are black there is
+# nothing left to draw, so the viewport stops rendering until the next touch.
+const FADE_STEPS := 260
+var _fade_steps_left := FADE_STEPS
+
 func _ready() -> void:
 	var material := ($Node3D/cutFloor as MeshInstance3D).material_override as StandardMaterial3D
 	material.albedo_texture = sub_viewport.get_texture()
@@ -39,6 +44,10 @@ var right_is_out := false
 func burn_mark(pos:=Vector3(0,0,-50),type:=0) -> void:
 	if is_disabled:
 		return
+	_fade_steps_left = FADE_STEPS
+	if sub_viewport.render_target_update_mode != SubViewport.UPDATE_ALWAYS:
+		sub_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		timer_clear.start()
 	var newpos := Vector2(
 		(pos.x+1)*256,
 		pos.z*256
@@ -88,4 +97,10 @@ func _on_timer_clear_timeout() -> void:
 	color_rect.self_modulate.a = 1
 	await get_tree().process_frame
 	color_rect.self_modulate.a = 0
-	timer_clear.start()
+	if is_disabled:
+		return
+	_fade_steps_left -= 1
+	if _fade_steps_left > 0:
+		timer_clear.start()
+	else:
+		sub_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED

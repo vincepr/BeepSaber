@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" uid="uid://dmuvh1rllcn3e" path="res://game/Points_label_driver.tscn" id="22"]
 [ext_resource type="PackedScene" uid="uid://cpwxp083qm1jq" path="res://game/HighscorePanel.tscn" id="23"]
 [ext_resource type="PackedScene" uid="uid://6du64wi28yi6" path="res://game/Bomb/Bomb.tscn" id="24"]
+[ext_resource type="PackedScene" uid="uid://cl1dig23jiq45" path="res://game/Arc/Arc.tscn" id="35_arc"]
 [ext_resource type="PackedScene" uid="uid://cj71atwq2eow8" path="res://game/ui/NameSelector/NameSelector.tscn" id="25"]
 [ext_resource type="PackedScene" uid="uid://cb8ftj7lpxrfy" path="res://game/ui/YouTubeUI/YouTubeUI.tscn" id="26"]
 [ext_resource type="PackedScene" uid="uid://cjirr6sfxfhhd" path="res://game/scripts/ScenePool/ScenePool.tscn" id="27"]
@@ -66,20 +67,6 @@ render_priority = 0
 shader = ExtResource("8_7x23q")
 shader_parameter/left_color = Color(1, 0, 0, 1)
 shader_parameter/right_color = Color(0, 0, 1, 1)
-
-[sub_resource type="TextMesh" id="TextMesh_cx1im"]
-text = "x 0
-Combo 000"
-font_size = 6
-horizontal_alignment = 0
-vertical_alignment = 0
-depth = 0.0
-
-[sub_resource type="TextMesh" id="TextMesh_0bbpk"]
-text = "Score: 000000"
-font_size = 6
-vertical_alignment = 0
-depth = 0.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6dld2"]
 resource_local_to_scene = true
@@ -178,17 +165,25 @@ keyboard = NodePath("../../Keyboard_highscore")
 beepsaber_game = NodePath("../..")
 song_uploader_ref = NodePath("../../SongUploader")
 
-[node name="Multiplier_Label" type="MeshInstance3D" parent="."]
+[node name="Multiplier_Label" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 1.375, -2.5)
-material_override = ExtResource("13_3xkki")
-mesh = SubResource("TextMesh_cx1im")
-skeleton = NodePath("")
+pixel_size = 0.000625
+double_sided = true
+text = "x 0
+Combo 000"
+horizontal_alignment = 0
+vertical_alignment = 0
+font_size = 96
+outline_size = 0
 
-[node name="Point_Label" type="MeshInstance3D" parent="."]
+[node name="Point_Label" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.375, -2.5)
-material_override = ExtResource("13_3xkki")
-mesh = SubResource("TextMesh_0bbpk")
-skeleton = NodePath("")
+pixel_size = 0.000625
+double_sided = true
+text = "Score: 000000"
+vertical_alignment = 0
+font_size = 96
+outline_size = 0
 
 [node name="Percent_Indicator" parent="." instance=ExtResource("16")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1, -2.5)
@@ -280,6 +275,15 @@ scene = ExtResource("33_nc705")
 [node name="ChainLinkPool" parent="." instance=ExtResource("27")]
 scene = ExtResource("34_tsovg")
 
+[node name="BombPool" parent="." instance=ExtResource("27")]
+scene = ExtResource("24")
+
+[node name="WallPool" parent="." instance=ExtResource("27")]
+scene = ExtResource("3_73652")
+
+[node name="ArcPool" parent="." instance=ExtResource("27")]
+scene = ExtResource("35_arc")
+
 [node name="Keyboard_highscore" parent="." instance=ExtResource("21")]
 transform = Transform3D(2.40442, 0, 0, 0, 2.37659, 0.364816, 0, -0.364816, 2.37659, -0.00735812, 0.350501, -0.67319)
 visible = false
@@ -306,4 +310,7 @@ main_menu_ref = NodePath("../MainMenu_OQ_UI2DCanvas/BeepSaberMainMenu")
 [connection signal="name_selected" from="NameSelector_Canvas/NameSelector" to="." method="_submit_highscore"]
 [connection signal="new_scene_instanced" from="BeepCubePool" to="." method="_on_ScenePool_new_scene_instanced"]
 [connection signal="new_scene_instanced" from="ChainLinkPool" to="." method="_on_ScenePool_new_scene_instanced"]
+[connection signal="new_scene_instanced" from="BombPool" to="." method="_on_ScenePool_new_scene_instanced"]
+[connection signal="new_scene_instanced" from="WallPool" to="." method="_on_ScenePool_new_scene_instanced"]
+[connection signal="new_scene_instanced" from="ArcPool" to="." method="_on_ScenePool_new_scene_instanced"]
 [connection signal="text_input_enter" from="Keyboard_highscore" to="." method="_submit_highscore"]

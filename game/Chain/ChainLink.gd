@@ -7,6 +7,7 @@ var _mat: ShaderMaterial
 @export var min_speed := 0.5
 
 @onready var mi := $Mesh as MeshInstance3D
+@onready var collision_shape := $Area3D/CollisionShape3D as CollisionShape3D
 
 var piece_left : CutPiece = null
 var piece_right : CutPiece = null
@@ -137,7 +138,8 @@ func on_miss() -> void:
 	release()
 
 func set_collision_disabled(value: bool) -> void:
-	($Area3D/CollisionShape3D as CollisionShape3D).disabled = value
+	if collision_shape.disabled != value:
+		collision_shape.disabled = value
 
 func _start_cut_pieces(cutplane: Plane) -> void:
 	piece_left.global_transform = global_transform

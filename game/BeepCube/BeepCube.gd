@@ -114,6 +114,7 @@ func on_miss() -> void:
 	release()
 
 func set_collision_disabled(value: bool) -> void:
+	if collision_big.disabled == value: return
 	collision_big.disabled = value
 	collision_small.disabled = value
 

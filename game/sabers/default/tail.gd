@@ -1,78 +1,78 @@
 extends Node3D
 class_name SaberTail
 
-@onready var material := ($Mesh as MeshInstance3D).material_override as StandardMaterial3D
-@onready var imm_geo := ($Mesh as MeshInstance3D).mesh as ImmediateMesh
+# has to match SAMPLES in tail.gdshader
+const SAMPLES := 32
+# keeps the trail at full length when the game runs faster than any headset
+const MIN_SAMPLE_TIME := 0.15 / (SAMPLES - 2)
+
+static var _strip: ArrayMesh
+
+@onready var mesh := $Mesh as MeshInstance3D
+@onready var material := mesh.material_override as ShaderMaterial
 
 @export var size := 1.0
 
-# for the math in _process to work properly and the tail to be drawn in the
-# right spot,the mesh has to be reparented to root.
-# TODO: reparenting to root like this is difficult for any future coders to
-# follow.  the math should be rewritten to work without reparenting.
+var _base_positions := PackedVector3Array()
+var _tip_positions := PackedVector3Array()
+var _sample_times := PackedFloat32Array()
+var _time := 0.0
+
 func _ready() -> void:
-	var mesh := $Mesh as MeshInstance3D
-	remove_child(mesh)
-	get_tree().get_root().add_child.call_deferred(mesh)
+	if not _strip:
+		_strip = _build_strip()
+	mesh.mesh = _strip
+	# the shader places the vertices in world space
+	mesh.top_level = true
+	mesh.global_transform = Transform3D.IDENTITY
+	mesh.custom_aabb = AABB(Vector3(-50, -50, -50), Vector3(100, 100, 100))
+	mesh.visible = false
+	_base_positions.resize(SAMPLES)
+	_tip_positions.resize(SAMPLES)
+	_sample_times.resize(SAMPLES)
+
+static func _build_strip() -> ArrayMesh:
+	var vertices := PackedVector3Array()
+	for i in SAMPLES:
+		vertices.append(Vector3(i, 0, 0))
+		vertices.append(Vector3(i, 1, 0))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	var strip := ArrayMesh.new()
+	strip.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLE_STRIP, arrays)
+	return strip
 
 func set_color(color: Color) -> void:
-	material.albedo_color = color
-	material.emission = color
+	material.set_shader_parameter(&"color", color)
 
-class HistoricalPositions:
-	extends RefCounted
-	
-	var base_pos := Vector3() # global position of blade at the base (near handle)
-	var tip_pos := Vector3()  # blogal position of blade at the tip
-	var age := 0.0 as float
-	
-	func _init(base: Vector3, tip: Vector3):
-		base_pos = base
-		tip_pos = tip
-
-var last_pos: Array[HistoricalPositions] = []
-const MAX_AGE := 0.15 as float
 func _process(delta: float) -> void:
-	if visible and size > 0:
-		var pos := HistoricalPositions.new(global_position, to_global(position + Vector3(0,size,0)))
-		imm_geo.clear_surfaces()
-		if last_pos.size() > 0:
-			imm_geo.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-
-			var new_size = -1 as int
-			for i in range(last_pos.size()):
-				var posA := pos
-				if i > 0:
-					posA = last_pos[i-1]
-				var posB := last_pos[i]
-				
-				var t := clampf(last_pos[i].age / MAX_AGE, 0.02, 0.98)
-				var offsetted := clampf(t + (1.0/last_pos.size()), 0.02, 0.98)
-
-				imm_geo.surface_set_uv(Vector2(t,0.98))
-				imm_geo.surface_add_vertex(posA.base_pos)
-				imm_geo.surface_set_uv(Vector2(t,0.02))
-				imm_geo.surface_add_vertex(posA.tip_pos)
-				imm_geo.surface_set_uv(Vector2(offsetted,0.02))
-				imm_geo.surface_add_vertex(posB.tip_pos)
-
-				imm_geo.surface_set_uv(Vector2(t,0.98))
-				imm_geo.surface_add_vertex(posA.base_pos)
-				imm_geo.surface_set_uv(Vector2(offsetted,0.98))
-				imm_geo.surface_add_vertex(posB.base_pos)
-				imm_geo.surface_set_uv(Vector2(offsetted,0.02))
-				imm_geo.surface_add_vertex(posB.tip_pos)
-				
-				last_pos[i].age += delta
-				if new_size < 0 && last_pos[i].age > MAX_AGE:
-					new_size = i
-
-			imm_geo.surface_end()
-			
-			if new_size >= 0:
-				last_pos.resize(new_size)
-
-		last_pos.push_front(pos)
-	elif last_pos.size() > 0:
-		imm_geo.clear_surfaces()
-		last_pos = []
+	if not visible or size <= 0:
+		mesh.visible = false
+		return
+	
+	_time += delta
+	var base := global_position
+	var tip := to_global(position + Vector3(0, size, 0))
+	if not mesh.visible:
+		# starting again: forget where the saber was before
+		mesh.visible = true
+		_time = 0.0
+		_base_positions.fill(base)
+		_tip_positions.fill(tip)
+		_sample_times.fill(-1.0)
+	elif _time - _sample_times[1] >= MIN_SAMPLE_TIME:
+		_base_positions.insert(0, base)
+		_tip_positions.insert(0, tip)
+		_sample_times.insert(0, _time)
+		_base_positions.resize(SAMPLES)
+		_tip_positions.resize(SAMPLES)
+		_sample_times.resize(SAMPLES)
+	_base_positions[0] = base
+	_tip_positions[0] = tip
+	_sample_times[0] = _time
+	
+	material.set_shader_parameter(&"base_positions", _base_positions)
+	material.set_shader_parameter(&"tip_positions", _tip_positions)
+	material.set_shader_parameter(&"sample_times", _sample_times)
+	material.set_shader_parameter(&"now", _time)
