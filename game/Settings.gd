@@ -108,9 +108,12 @@ var spectator_hud: bool:
 
 
 func _ready() -> void:
-	if OS.get_name() in platform_default_values.keys():
-		for key in platform_default_values[OS.get_name()].keys():
-			default_values[key] = platform_default_values[OS.get_name()][key]
+	var platform := OS.get_name()
+	if platform == "Linux" and OS.has_feature("arm64"):
+		platform = "LinuxStandalone"
+	if platform in platform_default_values.keys():
+		for key in platform_default_values[platform].keys():
+			default_values[key] = platform_default_values[platform][key]
 	
 	if FileAccess.file_exists(CONFIG_PATH):
 		reload()
@@ -122,6 +125,10 @@ func _ready() -> void:
 
 const platform_default_values = {
 	Android = {
+		glare = false,
+	},
+	# glow also switches off foveated rendering
+	LinuxStandalone = {
 		glare = false,
 	},
 	Web = {

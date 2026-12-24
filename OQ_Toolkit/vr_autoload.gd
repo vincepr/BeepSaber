@@ -172,6 +172,26 @@ var _active_scene_path: String # this assumes that only a single scene will ever
 var webxr_initializer: CanvasLayer
 var xr_interface: XRInterface
 
+# Standalone headsets on Linux (Steam Frame) offer rates their mobile GPU can't
+# hold. A missed rate is halved by the compositor, so a steady lower one is
+# smoother. OPENSABER_HZ overrides the limit.
+const STANDALONE_LINUX_MAX_HZ := 90.0
+
+func _pick_refresh_rate(rates: Array) -> float:
+	var limit := INF
+	if OS.get_name() == "Linux" and OS.has_feature("arm64"):
+		limit = STANDALONE_LINUX_MAX_HZ
+	var wanted := OS.get_environment("OPENSABER_HZ")
+	if wanted.is_valid_float():
+		limit = wanted.to_float()
+	
+	var best := 0.0
+	for rate: float in rates:
+		# runtimes report values like 90.0001
+		if rate <= limit + 0.5:
+			best = maxf(best, rate)
+	return best if best > 0.0 else float(rates.min())
+
 func initialize(origin: XROrigin3D, camera: XRCamera3D, left_hand: BeepSaberController, right_hand: BeepSaberController,
 	render_scale: float = 1.0) -> void:
 	_init_vr_log()
@@ -195,7 +215,7 @@ func initialize(origin: XROrigin3D, camera: XRCamera3D, left_hand: BeepSaberCont
 			var fps : Array = xr_interface.get_available_display_refresh_rates()
 			log_info("avaliable fps: "+str(fps))
 			if fps and fps.size() >= 1:
-				var max_fps: Variant = fps[fps.size() - 1]
+				var max_fps: Variant = _pick_refresh_rate(fps)
 				if max_fps is float:
 					xr_interface.set_display_refresh_rate(max_fps as float)
 					Engine.set_physics_ticks_per_second(max_fps as int)
@@ -205,6 +225,10 @@ func initialize(origin: XROrigin3D, camera: XRCamera3D, left_hand: BeepSaberCont
 		
 		# Change our main viewport to output to the HMD
 		get_viewport().use_xr = true
+		# Vulkan ignores the foveation level from the project settings without this
+		if xr_interface.has_method(&"is_foveation_supported"):
+			get_viewport().vrs_mode = Viewport.VRS_XR
+			log_info("foveation supported: %s, level: %s" % [xr_interface.is_foveation_supported(), xr_interface.foveation_level])
 		inVR = true
 	else:
 		log_info("OpenXR not initialized, please check if your headset is connected")

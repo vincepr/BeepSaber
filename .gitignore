@@ -7,3 +7,5 @@ src_data
 .godot/
 android/build/*
 /addons/godotopenxrvendors
+/build/
+.mcp/
