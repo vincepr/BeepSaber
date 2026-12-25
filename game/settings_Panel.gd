@@ -5,6 +5,7 @@ signal apply()
 @export var beepsaber_game : BeepSaber_Game
 
 @onready var saber_control := $ScrollContainer/VBox/SaberTypeRow/saber as OptionButton
+@onready var anti_aliasing_control := $ScrollContainer/VBox/AntiAliasingRow/anti_aliasing as OptionButton
 @onready var foveation_control := $ScrollContainer/VBox/foveation as CheckButton
 @onready var glare_control := $ScrollContainer/VBox/glare as CheckButton
 @onready var scenery_control := $ScrollContainer/VBox/SceneryRow/scenery as OptionButton
@@ -66,6 +67,9 @@ func set_controls_from_settings() -> void:
 	block_style_control.clear()
 	for s in Settings.BLOCK_STYLES:
 		block_style_control.add_item(s)
+	anti_aliasing_control.clear()
+	for s in Settings.ANTI_ALIASING:
+		anti_aliasing_control.add_item(s)
 	trail_style_control.clear()
 	for s in Settings.TRAIL_STYLES:
 		trail_style_control.add_item(s)
@@ -81,6 +85,7 @@ func set_controls_from_settings() -> void:
 	right_saber_col.color = Settings.color_right
 	saber_tail_control.button_pressed = Settings.saber_tail
 	glare_control.button_pressed = Settings.glare
+	anti_aliasing_control.select(Settings.anti_aliasing)
 	foveation_control.button_pressed = Settings.foveation
 	foveation_control.visible = vr.can_foveate()
 	scenery_control.select(Settings.scenery)
@@ -137,6 +142,9 @@ func _on_saber_tail_toggled(button_pressed: bool) -> void:
 
 func _on_glare_toggled(button_pressed: bool) -> void:
 	Settings.glare = button_pressed
+
+func _on_anti_aliasing_item_selected(index: int) -> void:
+	Settings.anti_aliasing = index
 
 func _on_foveation_toggled(button_pressed: bool) -> void:
 	Settings.foveation = button_pressed

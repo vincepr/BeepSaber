@@ -16,7 +16,9 @@ var ui_collisionshape: CollisionShape3D
 @export var disable_collision := false
 @export var update_only_on_input := false
 
-var mesh_material: StandardMaterial3D
+# the UI is drawn larger than its size, which keeps small text readable
+const RESOLUTION := 2.0
+const CANVAS_SHADER := preload("res://OQ_Toolkit/OQ_UI2D/ui_canvas.gdshader")
 @onready var mesh_instance := $UIArea/UIMeshInstance as MeshInstance3D
 
 
@@ -46,7 +48,12 @@ func update_size() -> void:
 		ui_area.scale.x = ui_size.x * vr.UI_PIXELS_TO_METER
 		ui_area.scale.y = ui_size.y * vr.UI_PIXELS_TO_METER
 	if (viewport != null):
-		viewport.set_size(ui_size)
+		if Engine.is_editor_hint() or OS.get_name() == &"Web":
+			viewport.size = ui_size
+		else:
+			viewport.size = ui_size * RESOLUTION
+			viewport.size_2d_override = ui_size
+			viewport.size_2d_override_stretch = true
 
 func _hide() -> void:
 	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -61,10 +68,16 @@ func _show() -> void:
 	show()
 
 func _ready() -> void:
-	mesh_material = mesh_instance.material_override as StandardMaterial3D
-	mesh_material.albedo_texture = viewport.get_texture()
 	# only enable transparency when necessary as it is significantly slower than non-transparent rendering
-	mesh_material.transparency = transparency
+	if transparency == BaseMaterial3D.TRANSPARENCY_DISABLED:
+		var material := ShaderMaterial.new()
+		material.shader = CANVAS_SHADER
+		material.set_shader_parameter(&"canvas", viewport.get_texture())
+		mesh_instance.material_override = material
+	else:
+		var material := mesh_instance.material_override as StandardMaterial3D
+		material.albedo_texture = viewport.get_texture()
+		material.transparency = transparency
 	
 	if Engine.is_editor_hint():
 		return

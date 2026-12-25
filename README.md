@@ -60,6 +60,9 @@ The default saber with the Classic trail takes 2.9 ms in the same test.
 
 The new sceneries take 0.15 to 0.26 ms of CPU time per frame on a desktop PC.
 
+## Readable menus
+Menus are drawn at twice their size, filtered, and always with 4x MSAA. Songs use the setting *Smooth Edges in Songs*, 2x by default. GPU time in Neon Hall with 24 blocks, same PC as above: 3.0 ms without, 4.0 ms with 2x, 4.7 ms with 4x. *Foveated Rendering* is off by default and never touches the menus.
+
 ## Performance
 CPU time on a desktop PC, median. At 90 Hz a whole frame has 11.1 ms.
 
@@ -71,7 +74,7 @@ CPU time on a desktop PC, median. At 90 Hz a whole frame has 11.1 ms.
 | score text changes | 0.17 ms | 0.01 ms |
 | saber trail, every frame | 0.029 ms | 0.009 ms |
 
-Tags to compare: `v0.5.0-frame-pre` (native build only), `v0.5.0-frame-post` (with the optimizations), `v0.5.0-frame-neon` (with neon blocks), `v0.5.0-frame-scenery` (with sceneries, block styles and effects), `v0.5.0-frame-sabers` (with everything above), `v0.5.1-frame` (sharp menus, foveated rendering is now optional).
+Tags to compare: `v0.5.0-frame-pre` (native build only), `v0.5.0-frame-post` (with the optimizations), `v0.5.0-frame-neon` (with neon blocks), `v0.5.0-frame-scenery` (with sceneries, block styles and effects), `v0.5.0-frame-sabers` (with everything above), `v0.5.1-frame` (sharp menus, smooth edges, foveated rendering is now optional).
 
 Installation and build steps: [STEAM_FRAME.md](STEAM_FRAME.md) (German).
 

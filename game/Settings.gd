@@ -26,6 +26,9 @@ const BLOCK_STYLES: PackedStringArray = ["Classic", "Neon", "Obsidian", "Crystal
 # the order matches the styles in tail.gdshader
 const TRAIL_STYLES: PackedStringArray = ["Classic", "Ribbon", "Streaks", "Sparks"]
 
+# only for songs, the order matches Viewport.MSAA
+const ANTI_ALIASING: PackedStringArray = ["Off", "2x", "4x"]
+
 signal changed(name: StringName)
 
 var thickness: float:
@@ -80,6 +83,10 @@ var glare: bool:
 	set(value):
 		glare = value
 		set_and_emit(&"glare", value)
+var anti_aliasing: int:
+	set(value):
+		anti_aliasing = clampi(value, 0, ANTI_ALIASING.size() - 1)
+		set_and_emit(&"anti_aliasing", anti_aliasing)
 var foveation: bool:
 	set(value):
 		foveation = value
@@ -185,6 +192,7 @@ const platform_default_values = {
 		cube_cuts_falloff = false,
 		events = false,
 		scenery = 0,
+		anti_aliasing = 0,
 		cut_effects = false,
 	},
 }
@@ -198,6 +206,7 @@ var default_values = {
 	trail_style = 1,
 	glare = true,
 	foveation = false,
+	anti_aliasing = 1,
 	scenery = 1,
 	scenery_motion = true,
 	block_style = 1,
@@ -297,7 +306,7 @@ func load_old_config() -> void:
 	cube_cuts_falloff = Utils.get_bool(settings_dict, "cube_cuts_falloff", true, {"Web": false})
 	saber_tail = Utils.get_bool(settings_dict, "saber_tail", true, {"Web": false})
 	glare = Utils.get_bool(settings_dict, "glare", true, {"Android": false, "Web": false})
-	for key in ["scenery", "scenery_motion", "block_style", "neon_hazards", "cut_effects", "neon_hud", "trail_style", "foveation"]:
+	for key in ["scenery", "scenery_motion", "block_style", "neon_hazards", "cut_effects", "neon_hud", "trail_style", "foveation", "anti_aliasing"]:
 		set(key, default_values[key])
 	show_debug_info = Utils.get_bool(settings_dict, "show_debug_info", false)
 	bombs_enabled = Utils.get_bool(settings_dict, "bombs_enabled", true)

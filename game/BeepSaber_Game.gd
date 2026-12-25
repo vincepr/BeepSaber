@@ -110,11 +110,22 @@ func start_map(info: MapInfo, map_difficulty: DifficultyInfo) -> void:
 # the provided 'next_state'.
 func _transition_game_state(next_state: GameState) -> void:
 	gamestate = next_state
-	_update_foveation()
+	_update_quality()
 	gamestate._ready(self)
 
-func _update_foveation() -> void:
+var _pre_rendered := false
+
+# Text has to be readable in the menus, songs have to run fast.
+func _update_quality() -> void:
 	vr.set_foveation(Settings.foveation, gamestate == gamestate_playing)
+	# a change rebuilds the render buffers, so a paused song keeps what it has
+	var in_song := gamestate == gamestate_playing or gamestate == gamestate_paused
+	if _pre_rendered:
+		var wanted := (Settings.anti_aliasing if in_song else Viewport.MSAA_4X) as Viewport.MSAA
+		if OS.get_name() == &"Web":
+			wanted = Settings.anti_aliasing as Viewport.MSAA
+		if get_viewport().msaa_3d != wanted:
+			get_viewport().msaa_3d = wanted
 
 func show_MapSourceDialogs(showing: bool = true) -> void:
 	map_source_dialogs.visible = showing
@@ -202,6 +213,8 @@ func _ready() -> void:
 	
 	debug_info_label.visible = Settings.show_debug_info
 	set_colors_from_settings()
+	# the assets below get rendered once the way songs will show them
+	get_viewport().msaa_3d = Settings.anti_aliasing as Viewport.MSAA
 	($WorldEnvironment as WorldEnvironment).environment.glow_enabled = Settings.glare
 	
 	if not vr.inVR:
@@ -223,6 +236,8 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	($pre_renderer as Node3D).queue_free()
+	_pre_rendered = true
+	_update_quality()
 	
 	recenter()
 
@@ -234,8 +249,8 @@ func on_settings_changed(key: StringName) -> void:
 			update_left_color(Settings.color_left)
 		&"color_right":
 			update_right_color(Settings.color_right)
-		&"foveation":
-			_update_foveation()
+		&"anti_aliasing", &"foveation":
+			_update_quality()
 		&"neon_hud":
 			_display_points()
 		&"events":
