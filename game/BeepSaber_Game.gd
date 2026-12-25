@@ -110,7 +110,11 @@ func start_map(info: MapInfo, map_difficulty: DifficultyInfo) -> void:
 # the provided 'next_state'.
 func _transition_game_state(next_state: GameState) -> void:
 	gamestate = next_state
+	_update_foveation()
 	gamestate._ready(self)
+
+func _update_foveation() -> void:
+	vr.set_foveation(Settings.foveation, gamestate == gamestate_playing)
 
 func show_MapSourceDialogs(showing: bool = true) -> void:
 	map_source_dialogs.visible = showing
@@ -230,6 +234,8 @@ func on_settings_changed(key: StringName) -> void:
 			update_left_color(Settings.color_left)
 		&"color_right":
 			update_right_color(Settings.color_right)
+		&"foveation":
+			_update_foveation()
 		&"neon_hud":
 			_display_points()
 		&"events":

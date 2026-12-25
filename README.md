@@ -71,7 +71,7 @@ CPU time on a desktop PC, median. At 90 Hz a whole frame has 11.1 ms.
 | score text changes | 0.17 ms | 0.01 ms |
 | saber trail, every frame | 0.029 ms | 0.009 ms |
 
-Tags to compare: `v0.5.0-frame-pre` (native build only), `v0.5.0-frame-post` (with the optimizations), `v0.5.0-frame-neon` (with neon blocks), `v0.5.0-frame-scenery` (with sceneries, block styles and effects), `v0.5.0-frame-sabers` (with everything above).
+Tags to compare: `v0.5.0-frame-pre` (native build only), `v0.5.0-frame-post` (with the optimizations), `v0.5.0-frame-neon` (with neon blocks), `v0.5.0-frame-scenery` (with sceneries, block styles and effects), `v0.5.0-frame-sabers` (with everything above), `v0.5.1-frame` (sharp menus, foveated rendering is now optional).
 
 Installation and build steps: [STEAM_FRAME.md](STEAM_FRAME.md) (German).
 

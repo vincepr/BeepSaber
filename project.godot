@@ -216,6 +216,4 @@ music={
 openxr/enabled=true
 openxr/reference_space=2
 openxr/startup_alert=false
-openxr/foveation_level=3
-openxr/foveation_dynamic=true
 shaders/enabled=true

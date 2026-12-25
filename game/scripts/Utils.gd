@@ -55,14 +55,13 @@ func unzip(zip_file: String, destination: String) -> void:
 	zreader.close()
 
 
-var thread_finished : Array[Thread] = []
 var fake_thread_finished = {}
 
 func custom_thread_wait_to_finish(thread : Thread):
-	if thread in thread_finished:
-		var r = thread.wait_to_finish()
-		thread_finished.remove_at(thread_finished.find(thread))
-		return r
+	# several threads load the map and get here at once, so ask the thread itself
+	# instead of keeping a shared list
+	if thread.is_started():
+		return thread.wait_to_finish()
 	elif thread in fake_thread_finished:
 		var r = fake_thread_finished[thread]
 		fake_thread_finished.erase(thread)
@@ -74,5 +73,4 @@ func custom_thread_call(thread : Thread, function : Callable, params := []):
 		fake_thread_finished[thread] = function.callv(params)
 		return 0
 	else:
-		thread_finished.append(thread)
 		return thread.start(function.bindv(params))

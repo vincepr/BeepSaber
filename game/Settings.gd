@@ -80,6 +80,10 @@ var glare: bool:
 	set(value):
 		glare = value
 		set_and_emit(&"glare", value)
+var foveation: bool:
+	set(value):
+		foveation = value
+		set_and_emit(&"foveation", value)
 var scenery: int:
 	set(value):
 		scenery = clampi(value, 0, SCENERIES.size() - 1)
@@ -193,6 +197,7 @@ var default_values = {
 	saber_tail = true,
 	trail_style = 1,
 	glare = true,
+	foveation = false,
 	scenery = 1,
 	scenery_motion = true,
 	block_style = 1,
@@ -292,7 +297,7 @@ func load_old_config() -> void:
 	cube_cuts_falloff = Utils.get_bool(settings_dict, "cube_cuts_falloff", true, {"Web": false})
 	saber_tail = Utils.get_bool(settings_dict, "saber_tail", true, {"Web": false})
 	glare = Utils.get_bool(settings_dict, "glare", true, {"Android": false, "Web": false})
-	for key in ["scenery", "scenery_motion", "block_style", "neon_hazards", "cut_effects", "neon_hud", "trail_style"]:
+	for key in ["scenery", "scenery_motion", "block_style", "neon_hazards", "cut_effects", "neon_hud", "trail_style", "foveation"]:
 		set(key, default_values[key])
 	show_debug_info = Utils.get_bool(settings_dict, "show_debug_info", false)
 	bombs_enabled = Utils.get_bool(settings_dict, "bombs_enabled", true)

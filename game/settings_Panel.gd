@@ -5,6 +5,7 @@ signal apply()
 @export var beepsaber_game : BeepSaber_Game
 
 @onready var saber_control := $ScrollContainer/VBox/SaberTypeRow/saber as OptionButton
+@onready var foveation_control := $ScrollContainer/VBox/foveation as CheckButton
 @onready var glare_control := $ScrollContainer/VBox/glare as CheckButton
 @onready var scenery_control := $ScrollContainer/VBox/SceneryRow/scenery as OptionButton
 @onready var block_style_control := $ScrollContainer/VBox/BlockStyleRow/block_style as OptionButton
@@ -80,6 +81,8 @@ func set_controls_from_settings() -> void:
 	right_saber_col.color = Settings.color_right
 	saber_tail_control.button_pressed = Settings.saber_tail
 	glare_control.button_pressed = Settings.glare
+	foveation_control.button_pressed = Settings.foveation
+	foveation_control.visible = vr.can_foveate()
 	scenery_control.select(Settings.scenery)
 	block_style_control.select(Settings.block_style)
 	scenery_motion_control.button_pressed = Settings.scenery_motion
@@ -134,6 +137,9 @@ func _on_saber_tail_toggled(button_pressed: bool) -> void:
 
 func _on_glare_toggled(button_pressed: bool) -> void:
 	Settings.glare = button_pressed
+
+func _on_foveation_toggled(button_pressed: bool) -> void:
+	Settings.foveation = button_pressed
 
 func _on_all_classic_pressed() -> void:
 	_set_look(0, 0, 0, 0, false)

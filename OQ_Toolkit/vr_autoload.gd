@@ -192,6 +192,22 @@ func _pick_refresh_rate(rates: Array) -> float:
 			best = maxf(best, rate)
 	return best if best > 0.0 else float(rates.min())
 
+func can_foveate() -> bool:
+	return xr_interface != null and xr_interface.has_method(&"is_foveation_supported") and xr_interface.is_foveation_supported()
+
+# Foveation makes text at the edge of the view unreadable, so it stays off in the
+# menus. Without support by the headset Godot would replace it with a much
+# stronger one of its own, that is why this asks for the support first.
+func set_foveation(enabled: bool, in_song: bool) -> void:
+	if not can_foveate(): return
+	# changing the mode rebuilds the render buffers, so only the level follows the song
+	var mode := Viewport.VRS_XR if enabled else Viewport.VRS_DISABLED
+	if get_viewport().vrs_mode != mode:
+		get_viewport().vrs_mode = mode
+	var level := 1 if enabled and in_song else 0
+	if xr_interface.foveation_level != level:
+		xr_interface.foveation_level = level
+
 func initialize(origin: XROrigin3D, camera: XRCamera3D, left_hand: BeepSaberController, right_hand: BeepSaberController,
 	render_scale: float = 1.0) -> void:
 	_init_vr_log()
@@ -225,10 +241,6 @@ func initialize(origin: XROrigin3D, camera: XRCamera3D, left_hand: BeepSaberCont
 		
 		# Change our main viewport to output to the HMD
 		get_viewport().use_xr = true
-		# Vulkan ignores the foveation level from the project settings without this
-		if xr_interface.has_method(&"is_foveation_supported"):
-			get_viewport().vrs_mode = Viewport.VRS_XR
-			log_info("foveation supported: %s, level: %s" % [xr_interface.is_foveation_supported(), xr_interface.foveation_level])
 		inVR = true
 	else:
 		log_info("OpenXR not initialized, please check if your headset is connected")
